@@ -1,6 +1,6 @@
 [project]
 name = "facturization"
-version = "0.1.0"
+version = "0.1.1"
 description = "Generate high-quality PDF invoices from a YAML specification."
 readme = "README.md"
 requires-python = ">=3.11"

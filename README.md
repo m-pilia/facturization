@@ -54,7 +54,7 @@ uv run facturization example/details.yml --output-dir example
 
 This renders [`example/details.yml`](example/details.yml) to `example/details.pdf`:
 
-![Example invoice](example/preview.png)
+![Example invoice](https://raw.githubusercontent.com/m-pilia/facturization/master/example/preview.png)
 
 ## Input schema
 
