@@ -1,0 +1,148 @@
+%!TEX TS-program = pdflatex
+%!TEX encoding = UTF-8 Unicode
+% This file is a Jinja2 template rendered by the `invoice` package; the LaTeX
+% is compiled with pdflatex. Do not compile this file directly.
+
+<% macro party(name, p) -%>
+\textbf{<< name >>}\par
+{\renewcommand{\arraystretch}{1}%
+\begin{tabular}{@{}l@{\hspace{0.6em}}l@{}}
+<% for line in p.address %>  \multicolumn{2}{@{}l@{}}{<< line|tex >>} \\
+<% endfor -%>
+<% if p.address and p.registration %>  \noalign{\vspace{0.5em}}
+<% endif -%>
+<% for label, value in p.registration %>  << label|tex >>: & << value|tex >> \\
+<% endfor -%>
+<% if p.contacts and (p.address or p.registration) %>  \noalign{\vspace{0.5em}}
+<% endif -%>
+<% for label, value in p.contacts %>  << label|tex >>: & << value|tex >> \\
+<% endfor -%>
+\end{tabular}}
+<%- endmacro %>
+
+\documentclass[<< fontsize|default("10pt") >>, a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+% LAYOUT
+%--------------------------------
+\usepackage{geometry}
+\geometry{<< geometry|default("a4paper, margin=18mm") >>}
+\pagenumbering{gobble}
+\usepackage[document]{ragged2e}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\setlist{nolistsep}
+\setlist[itemize]{leftmargin=0.5cm}
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.4}
+
+% LANGUAGE
+%--------------------------------
+<% if lang %>
+\usepackage[<< lang >>]{babel}
+<% endif %>
+
+% PDF SETUP
+%--------------------------------
+\usepackage[bookmarks, colorlinks, breaklinks]{hyperref}
+\hypersetup
+{
+  pdfauthor={<< (sender.address[0] if sender.address else "")|tex >>},
+  pdfsubject={Invoice << invoice_number|tex >>},
+  pdftitle={Invoice << invoice_number|tex >>},
+  linkcolor=blue,
+  citecolor=blue,
+  filecolor=black,
+  urlcolor=blue
+}
+
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries #1}\par\nopagebreak}
+
+% DOCUMENT
+%--------------------------------
+\begin{document}
+
+\begin{flushright}
+{\Huge\bfseries Invoice}\par
+\medskip
+{\renewcommand{\arraystretch}{1}%
+\begin{tabular}{@{}l@{\hspace{1.5em}}l@{}}
+  Invoice number: & << invoice_number|tex >> \\
+  Date of issue:  & << issue_date|date|tex >> \\
+<% if due_date %>
+  Due date:       & << due_date|date|tex >> \\
+<% endif %>
+\end{tabular}}
+\end{flushright}
+
+\bigskip
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+<< party("From", sender) >>
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+<< party("To", recipient) >>
+\end{minipage}
+
+\bigskip
+\bigskip
+
+{\small
+\begin{tabularx}{\linewidth}{@{} r X r r r r r r @{}}
+  \toprule
+  \textbf{Pos.} & \textbf{Description} & \textbf{Qty} & \textbf{Unit price} & \textbf{Net} & \textbf{VAT rate} & \textbf{VAT} & \textbf{Amount} \\
+  \midrule
+<% for item in items %>
+  << loop.index >> & << item.description|tex >><% if item.details %>
+    \newline
+    \begin{itemize}
+<% for detail in item.details %>      \scriptsize \item << detail|tex >>
+<% endfor %>    \end{itemize}<% endif %>
+    & << item.quantity >> & << item.unit_price|money >> & << item.net|money >> & << item.rate >>\%<% if item.reverse_charge %>\textsuperscript{*}<% endif %> & << item.vat|money >> & << item.gross|money >> \\
+<% endfor %>
+  \bottomrule
+\end{tabularx}
+}
+
+\medskip
+
+\begin{flushright}
+\begin{tabular}{@{}l r@{}}
+  Total excl. VAT: & << totals.net|money >>~<< currency|tex >> \\
+  VAT:             & << totals.vat|money >>~<< currency|tex >> \\
+  \midrule
+  \textbf{Total incl. VAT:} & \textbf{<< totals.gross|money >>~<< currency|tex >>} \\
+\end{tabular}
+\end{flushright}
+
+<% if any_reverse_charge %>
+\footnotesize
+\textsuperscript{*}~<< reverse_charge_note|default("VAT to be paid on a reverse charge basis.")|tex >>
+\normalsize
+<% endif %>
+
+\vfill
+
+<% if payment %>
+\heading{Payment}
+\begin{tabular}{@{}l@{\hspace{1.5em}}l@{}}
+<% for label, value in payment.items() %>
+  << label|tex >>: & << value|tex >> \\
+<% endfor %>
+\end{tabular}
+<% endif %>
+
+<% if closingnote %>
+\bigskip
+
+<< closingnote|texblock >>
+<% endif %>
+
+\end{document}

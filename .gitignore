@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.aux
+*.log
+*.out
+.null-ls_*
+/example/*.tex
+/example/*.pdf

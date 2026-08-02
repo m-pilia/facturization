@@ -1,0 +1,56 @@
+invoice_number: 14
+issue_date: 2026-05-04
+due_date: 2026-05-18
+
+from:
+  address:
+    - Ada Lovelace
+    - 12 Analytical Way
+    - EC1A 1BB London
+    - United Kingdom
+  email: ada@analyticalengine.example
+  phone: "+44 20 7946 0000"
+  vat_identification_number: GB123456789
+  tax_code: LVLCAD88A01H501X
+
+to:
+  address:
+    - Babbage Instruments Ltd
+    - 5 Difference Street
+    - 10115 Berlin
+    - Germany
+  email: accounts@babbage.example
+  company_registration_number: HRB 123456
+
+# Payment instructions: an ordered mapping of label -> value.
+payment:
+  Method: Bank transfer
+  Account holder: Ada Lovelace
+  Bank: Example Bank plc
+  IBAN: GB29 NWBK 6016 1331 9268 19
+  BIC/SWIFT: NWBKGB2L
+
+# Each service carries its own VAT rate (percent) and may set reverse_charge.
+service:
+- description: Backend API development
+  quantity: 12
+  unit_price: 95.00
+  vat: 20
+  details:
+    - Sprint deliverables, April 2026
+- description: Architecture consulting
+  quantity: 1
+  unit_price: 1500.00
+  vat: 0
+  reverse_charge: true
+
+reverse_charge_note: VAT to be paid on a reverse charge basis.
+
+closingnote: Thank you for your business.
+
+currency: GBP
+lang: english
+separator: dot          # decimal separator: dot or comma
+
+fontsize: 10pt
+geometry: a4paper, margin=18mm
