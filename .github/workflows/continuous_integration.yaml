@@ -12,6 +12,8 @@ jobs:
   check:
     name: Checks
     runs-on: ubuntu-latest
+    outputs:
+      should_publish: ${{ steps.release.outputs.should_publish }}
     steps:
       - uses: actions/checkout@v4
 
@@ -33,9 +35,33 @@ jobs:
       - name: ty check
         run: uv run ty check .
 
+      - name: Check release version
+        id: release
+        if: github.event_name == 'push'
+        run: |
+          uv run python - <<'PY'
+          import json, os, tomllib, urllib.request, urllib.error
+
+          version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
+          try:
+              with urllib.request.urlopen("https://pypi.org/pypi/facturization/json") as r:
+                  published = set(json.load(r)["releases"])
+          except urllib.error.HTTPError as e:
+              if e.code == 404:
+                  published = set()
+              else:
+                  raise
+          should = "true" if version not in published else "false"
+          print(f"repo version:   {version}")
+          print(f"already on PyPI: {version in published}")
+          print(f"should_publish: {should}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"should_publish={should}\n")
+          PY
+
   publish:
     name: Publish to PyPI
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && needs.check.outputs.should_publish == 'true'
     needs: check
     runs-on: ubuntu-latest
     environment:
